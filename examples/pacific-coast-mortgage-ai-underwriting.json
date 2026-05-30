@@ -1,0 +1,73 @@
+{
+  "decision_card_version": "0.3",
+  "decision_id": "PACIFIC-COAST-DEC-2026-PROPTECH-0027",
+  "issued_at": "2026-09-22T11:00:00Z",
+  "buyer": {
+    "name": "Pacific Coast Mortgage Holdings",
+    "url": "https://pacificcoast-mortgage.example/",
+    "lender_designation": "depository-institution",
+    "buyer_role": "compliance-officer + fair-lending-committee",
+    "primary_regulators": ["CFPB", "OCC", "California DBO"]
+  },
+  "subject": {
+    "device": "VendorR LoanDecision",
+    "device_version": "5.2",
+    "vendor": {
+      "name": "VendorR Mortgage Decisions, Inc.",
+      "url": "https://vendorr.example/",
+      "cfpb_registered_supervised_entity": false
+    },
+    "intended_use": "AI-assisted residential mortgage underwriting recommendation engine for conforming + non-conforming loans, $50k-$2M loan amounts, owner-occupied primary residences. Tool produces a credit-decision recommendation (approve / counter / decline) for human underwriter review. Tool does NOT issue final credit decisions or adverse-action notices autonomously.",
+    "loan-portfolio-scope": {
+      "loan-types": ["conventional-conforming", "FHA", "VA"],
+      "estimated-2026-volume": "12,400 applications",
+      "geographic-states": ["CA", "OR", "WA", "NV"]
+    },
+    "documents_reviewed": [
+      {"name": "VendorR LoanDecision v5.2 Model Risk Management Document", "url": "https://vendorr.example/.well-known/agents/loandecision-5.2.json", "sha256": "1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a"},
+      {"name": "VendorR LoanDecision v5.2 Fair Lending Testing Report",   "url": "https://vendorr.example/.well-known/reports/loandecision-5.2-fair-lending-2026.pdf",                "sha256": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b"},
+      {"name": "Pacific Coast Mortgage GLBA Privacy Policy",              "url": "https://pacificcoast-mortgage.example/.well-known/privacy/glba-2026.pdf",                              "sha256": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c"}
+    ]
+  },
+  "consent_basis_declaration": [
+    {"applies_to_data_use": "credit-decision",                    "consent_basis": "ecoa-written-application",         "rationale": "ECOA Reg B written application (12 CFR §1002.4) — applicant signs application authorizing credit-decision use."},
+    {"applies_to_data_use": "hmda-government-monitoring",         "consent_basis": "fair-housing-required-collection", "rationale": "HMDA + ECOA Reg B §1002.13 require government-monitoring-field collection."},
+    {"applies_to_data_use": "respa-disclosure-generation",         "consent_basis": "respa-required-disclosure",         "rationale": "RESPA + TRID require Loan Estimate within 3 business days of application + Closing Disclosure 3 business days before closing."},
+    {"applies_to_data_use": "operational-fraud-detection",         "consent_basis": "glba-financial-privacy-rule-required", "rationale": "GLBA Privacy Rule + Safeguards Rule + Pacific Coast Mortgage's GLBA notice authorize operational data use."}
+  ],
+  "data_vault_targets": [
+    {"field_id": "applicant.ssn",                "profile_category_code": "credit-application-data",          "consent_basis": "ecoa-written-application",         "vendor_field_treatment": "tokenized", "vendor_tokenization_uri": "https://pacificcoast-mortgage.example/.well-known/vault/tokenize/ssn",  "fields_authorized_to_vendor": ["applicant.identity-token", "co-applicant-link"]},
+    {"field_id": "applicant.first-name",         "profile_category_code": "credit-application-data",          "consent_basis": "ecoa-written-application",         "vendor_field_treatment": "tokenized", "vendor_tokenization_uri": "https://pacificcoast-mortgage.example/.well-known/vault/tokenize/name", "fields_authorized_to_vendor": ["applicant.identity-token"]},
+    {"field_id": "applicant.last-name",          "profile_category_code": "credit-application-data",          "consent_basis": "ecoa-written-application",         "vendor_field_treatment": "tokenized", "vendor_tokenization_uri": "https://pacificcoast-mortgage.example/.well-known/vault/tokenize/name", "fields_authorized_to_vendor": ["applicant.identity-token"]},
+    {"field_id": "applicant.race-ethnicity-monitoring", "profile_category_code": "race-and-ethnicity-government-monitoring", "consent_basis": "fair-housing-required-collection", "vendor_field_treatment": "hashed",   "vendor_tokenization_uri": "https://pacificcoast-mortgage.example/.well-known/vault/hash/race-monitoring", "fields_authorized_to_vendor": ["cohort.protected-class-bucket"]},
+    {"field_id": "applicant.income-monthly",      "profile_category_code": "credit-application-data",          "consent_basis": "ecoa-written-application",         "vendor_field_treatment": "cleartext", "vendor_tokenization_uri": null, "fields_authorized_to_vendor": ["applicant.dti-input", "applicant.income-monthly"]},
+    {"field_id": "applicant.employment-history",  "profile_category_code": "credit-application-data",          "consent_basis": "ecoa-written-application",         "vendor_field_treatment": "tokenized", "vendor_tokenization_uri": "https://pacificcoast-mortgage.example/.well-known/vault/tokenize/employment", "fields_authorized_to_vendor": ["applicant.employment-stability-feature"]},
+    {"field_id": "property.appraisal-value",       "profile_category_code": "appraisal-and-valuation-record",   "consent_basis": "ecoa-written-application",         "vendor_field_treatment": "cleartext", "vendor_tokenization_uri": null, "fields_authorized_to_vendor": ["property.appraisal-value", "property.ltv-input"]},
+    {"field_id": "loan.estimate-fields",          "profile_category_code": "loan-estimate-fields",             "consent_basis": "respa-required-disclosure",         "vendor_field_treatment": "tokenized", "vendor_tokenization_uri": "https://pacificcoast-mortgage.example/.well-known/vault/tokenize/loan-estimate", "fields_authorized_to_vendor": ["loan.estimate-version-id"]},
+    {"field_id": "adverse-action.reason-codes",   "profile_category_code": "adverse-action-notice-records",   "consent_basis": "ecoa-written-application",         "vendor_field_treatment": "tokenized", "vendor_tokenization_uri": "https://pacificcoast-mortgage.example/.well-known/vault/tokenize/adverse-action", "fields_authorized_to_vendor": ["adverse-action.reason-code-bucket"]},
+    {"field_id": "applicant.disability-accommodation-request", "profile_category_code": "reasonable-accommodation-or-modification-request", "consent_basis": "fair-housing-required-collection", "vendor_field_treatment": "tokenized", "vendor_tokenization_uri": "https://pacificcoast-mortgage.example/.well-known/vault/tokenize/accommodation", "fields_authorized_to_vendor": ["application.accommodation-honoring-flag"]}
+  ],
+  "retention_envelope": [
+    {"field_id": "applicant.ssn",                                  "ttl": "P7Y",  "ttl_basis": "ECOA Reg B 25-month floor + state mortgage record-retention typically 7 years",         "redact_on_expiry": "tokenize", "deletion_proof_uri": "https://pacificcoast-mortgage.example/.well-known/deletion-proof/ssn/",             "deletion_signer_key_uri": "https://pacificcoast-mortgage.example/.well-known/keys/retention-signer.json#k-2026"},
+    {"field_id": "applicant.race-ethnicity-monitoring",            "ttl": "P7Y",  "ttl_basis": "HMDA + ECOA Reg B §1002.13 + Federal Reserve recommendations",                          "redact_on_expiry": "hash",     "deletion_proof_uri": "https://pacificcoast-mortgage.example/.well-known/deletion-proof/race-monitoring/", "deletion_signer_key_uri": "https://pacificcoast-mortgage.example/.well-known/keys/retention-signer.json#k-2026"},
+    {"field_id": "applicant.income-monthly",                       "ttl": "P25M", "ttl_basis": "ECOA Reg B §1002.12 record-retention floor (25 months from credit decision)",          "redact_on_expiry": "tokenize", "deletion_proof_uri": "https://pacificcoast-mortgage.example/.well-known/deletion-proof/income/",          "deletion_signer_key_uri": "https://pacificcoast-mortgage.example/.well-known/keys/retention-signer.json#k-2026"},
+    {"field_id": "adverse-action.reason-codes",                    "ttl": "P25M", "ttl_basis": "Same as income — ECOA enforcement window",                                              "redact_on_expiry": "tokenize", "deletion_proof_uri": "https://pacificcoast-mortgage.example/.well-known/deletion-proof/adverse-action/", "deletion_signer_key_uri": "https://pacificcoast-mortgage.example/.well-known/keys/retention-signer.json#k-2026"},
+    {"field_id": "loan.estimate-fields",                            "ttl": "P5Y",  "ttl_basis": "RESPA + state mortgage record-retention floor",                                          "redact_on_expiry": "tokenize", "deletion_proof_uri": "https://pacificcoast-mortgage.example/.well-known/deletion-proof/loan-estimate/", "deletion_signer_key_uri": "https://pacificcoast-mortgage.example/.well-known/keys/retention-signer.json#k-2026"},
+    {"field_id": "applicant.disability-accommodation-request",     "ttl": "P5Y",  "ttl_basis": "HUD enforcement + fair-housing record-retention",                                      "redact_on_expiry": "tokenize", "deletion_proof_uri": "https://pacificcoast-mortgage.example/.well-known/deletion-proof/accommodation/", "deletion_signer_key_uri": "https://pacificcoast-mortgage.example/.well-known/keys/retention-signer.json#k-2026"}
+  ],
+  "decision": {
+    "status": "approved-with-conditions",
+    "rationale": "Pacific Coast Mortgage approves VendorR LoanDecision v5.2 deployment for owner-occupied primary residences in CA/OR/WA/NV subject to: (a) the GLBA Safeguards-aligned Data Processing Agreement countersigned + on file before 2026-10-15; (b) the 10 data_vault_targets entries above implemented per the vendor_field_treatment column before any applicant data flows; (c) human-underwriter-in-the-loop with no autonomous adverse-action issuance; (d) quarterly fair-lending committee review of disparate-impact metrics from VendorR's bias-coverage bundle.",
+    "conditions": [
+      {"id": "dpa-countersign",                "type": "contract-precondition",         "description": "GLBA Safeguards-aligned DPA countersigned + on file before 2026-10-15", "owner": "Pacific Coast Mortgage General Counsel + VendorR Privacy Officer", "active_from": "2026-09-22T00:00:00Z", "review_at": "2026-10-15T00:00:00Z"},
+      {"id": "vault-implementation-verified",  "type": "implementation-precondition",   "description": "Each data_vault_targets[] entry's tokenize/hash/cleartext treatment verified by Pacific Coast IT before applicant data flows", "owner": "Pacific Coast IT Security Officer", "active_from": "2026-09-22T00:00:00Z", "review_at": "2026-10-01T00:00:00Z"},
+      {"id": "no-autonomous-adverse-action",   "type": "governance-precondition",        "description": "VendorR LoanDecision MUST NOT issue adverse-action notices without human underwriter sign-off. Adverse-action reason codes always reviewed by a licensed loan officer before delivery to applicant.", "owner": "Pacific Coast Chief Underwriting Officer", "active_from": "2026-10-15T00:00:00Z", "review_at": "ongoing"},
+      {"id": "quarterly-fair-lending-review",  "type": "ongoing-governance",             "description": "Pacific Coast Fair Lending Committee reviews disparate-impact metrics from VendorR's bias-coverage bundle each quarter; if any subgroup shows a four-fifths-rule violation, the model is suspended for that subgroup pending vendor remediation.", "owner": "Pacific Coast Fair Lending Committee", "active_from": "2026-10-15T00:00:00Z", "review_at": "rolling-quarterly"}
+    ]
+  },
+  "publishing": {
+    "decision_uri": "https://pacificcoast-mortgage.example/.well-known/decisions/PACIFIC-COAST-DEC-2026-PROPTECH-0027.json",
+    "audit_stream_event_kind": "decision_card.approved-with-conditions",
+    "signed_by_key_uri": "https://pacificcoast-mortgage.example/.well-known/keys/decision-signer.json#k-2026q3"
+  }
+}

@@ -1,0 +1,205 @@
+{
+  "profile_id": "https://github.com/mizcausevic-dev/mls-data-access-vault-contract-profile",
+  "profile_name": "MLS + Mortgage Data Access Vault Contract Profile",
+  "profile_version": "0.1",
+  "based_on": {
+    "spec": "https://github.com/mizcausevic-dev/ai-procurement-decision-spec",
+    "spec_version": "0.3"
+  },
+  "description": "PropTech-specific profile of the AI Procurement Decision Card v0.3 vault contract. Names the MLS / RESPA / ECOA Reg B / Fair Housing Act / state real-estate-commission personally identifiable data categories AND the buyer / seller / borrower / agent consent doctrines as concrete data_vault_targets exemplars + per-category default retention_envelope rules a residential-real-estate broker, a mortgage lender, or a PropTech procurement reviewer can sign without re-deriving them per vendor. Threads through the consent_basis_declaration field so each authorization is explicitly tied to one of the regulatory doctrines (RESPA-affiliated-business arrangement, ECOA Reg B written-application requirement, Fair Housing-protected-class disclosure, MLS member-vendor access, etc.).",
+  "compliance_reference": {
+    "us_frameworks": [
+      {"title": "RESPA — Real Estate Settlement Procedures Act (12 USC §2601 et seq.)",                                       "url": "https://www.law.cornell.edu/uscode/text/12/chapter-27"},
+      {"title": "12 CFR Part 1024 — Regulation X (RESPA implementing regulation)",                                            "url": "https://www.ecfr.gov/current/title-12/chapter-X/part-1024"},
+      {"title": "TILA-RESPA Integrated Disclosure Rule (TRID) — Loan Estimate + Closing Disclosure",                          "url": "https://www.consumerfinance.gov/policy-compliance/rulemaking/regulations/1026/19/"},
+      {"title": "ECOA — Equal Credit Opportunity Act (15 USC §1691 et seq.)",                                                "url": "https://www.law.cornell.edu/uscode/text/15/chapter-41/subchapter-IV"},
+      {"title": "12 CFR Part 1002 — Regulation B (ECOA implementing regulation)",                                            "url": "https://www.ecfr.gov/current/title-12/chapter-X/part-1002"},
+      {"title": "Fair Housing Act (42 USC §3601 et seq.)",                                                                    "url": "https://www.law.cornell.edu/uscode/text/42/chapter-45"},
+      {"title": "HMDA — Home Mortgage Disclosure Act + 12 CFR Part 1003 (Regulation C)",                                     "url": "https://www.ecfr.gov/current/title-12/chapter-X/part-1003"},
+      {"title": "CFPB UDAAP — Unfair, Deceptive, Abusive Acts and Practices",                                                "url": "https://www.consumerfinance.gov/compliance/supervisory-guidance/unfair-deceptive-abusive-acts-practices-udaaps/"},
+      {"title": "Gramm-Leach-Bliley Act (GLBA) Privacy Rule + Safeguards Rule",                                              "url": "https://www.ftc.gov/legal-library/browse/rules/financial-privacy-rule"},
+      {"title": "NAR 2024 Settlement — Buyer-agent compensation disclosure",                                                  "url": "https://www.nar.realtor/the-facts/nar-class-action-settlements"}
+    ],
+    "framework_choice_rule": "Real estate transactions involve overlapping regulatory regimes: RESPA covers settlement-service provider behavior, ECOA covers credit decisions, Fair Housing Act covers housing-decision discrimination, HMDA covers mortgage reporting, NAR settlement covers buyer-agent commission disclosure, state real-estate laws cover license + agent fiduciary duties. The profile expects the buyer to declare which framework branch authorizes each data_vault_targets entry. When multiple frameworks apply (e.g. an ECOA + Fair Housing + RESPA + state RE commission scenario), the most restrictive retention envelope wins."
+  },
+  "language_guardrail": "This profile is readiness scaffolding for PropTech AI procurement vault-contract evidence. It does not establish RESPA, ECOA, Fair Housing Act, HMDA, GLBA, NAR settlement, or state real-estate-commission compliance. Does not substitute for a broker / lender's overall consumer-protection program, fair-lending committee oversight, or the relevant federal / state regulator's interpretation. Per-category retention defaults are starting points; investor + state retention requirements MUST be reconciled per institution.",
+  "respa_protected_categories": [
+    {
+      "ordinal": 1,
+      "label": "loan-estimate-fields",
+      "respa_citation": "12 CFR §1024.7 + 12 CFR §1026.37 (TRID Loan Estimate)",
+      "description": "All fields on the standardized Loan Estimate form a lender provides within 3 business days of a complete application (loan amount, interest rate, projected payments, closing costs, escrow data, settlement-service providers)",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P5Y",
+      "rationale": "Tokenize so audit-trail analytics survive without raw consumer financial fields; P5Y matches the typical RESPA + state record-retention floor for settlement records."
+    },
+    {
+      "ordinal": 2,
+      "label": "closing-disclosure-fields",
+      "respa_citation": "12 CFR §1026.38 (TRID Closing Disclosure)",
+      "description": "All fields on the standardized Closing Disclosure (final loan terms, projected payments, closing-cost breakdowns, settlement-service-provider list, escrow account details)",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P5Y",
+      "rationale": "Tokenize; same RESPA + state floor as Loan Estimate."
+    },
+    {
+      "ordinal": 3,
+      "label": "settlement-services-provider-list",
+      "respa_citation": "12 CFR §1024.7(e)",
+      "description": "List of settlement-service providers (title companies, attorneys, appraisers, surveyors, pest inspectors, etc.) recommended or disclosed by the lender",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P3Y",
+      "rationale": "Settlement-service-provider relationship records are central to RESPA Section 8 kickback enforcement; tokenize at the provider name + relationship level."
+    },
+    {
+      "ordinal": 4,
+      "label": "affiliated-business-arrangement-disclosure",
+      "respa_citation": "12 CFR §1024.15",
+      "description": "Affiliated business arrangement disclosures provided to consumers when a settlement-service provider has an affiliated business relationship",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P5Y",
+      "rationale": "ABA-disclosure compliance is central to RESPA enforcement; longer retention reflects audit horizon."
+    },
+    {
+      "ordinal": 5,
+      "label": "escrow-account-records",
+      "respa_citation": "12 CFR §1024.17",
+      "description": "Escrow account records (initial deposit, annual analysis, escrow surplus / shortage notifications)",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P5Y",
+      "rationale": "Escrow records have strong consumer-protection implications; tokenize for analytics, retain for regulatory cycle."
+    }
+  ],
+  "ecoa_reg_b_protected_categories": [
+    {
+      "ordinal": 1,
+      "label": "race-and-ethnicity-government-monitoring",
+      "ecoa_citation": "12 CFR §1002.13",
+      "description": "Race + ethnicity collected for HMDA reporting + government monitoring (REQUIRED to be collected via observation when not voluntarily provided)",
+      "default_redact_on_expiry": "hash",
+      "default_ttl": "P7Y",
+      "rationale": "Government-monitoring fields are required for HMDA reporting + fair-lending analysis; hash so cohort-level disparate-impact analytics work without re-identification. P7Y matches HMDA + ECOA record-retention requirement."
+    },
+    {
+      "ordinal": 2,
+      "label": "sex-government-monitoring",
+      "ecoa_citation": "12 CFR §1002.13",
+      "description": "Sex collected for HMDA reporting + government monitoring",
+      "default_redact_on_expiry": "hash",
+      "default_ttl": "P7Y",
+      "rationale": "Same as race + ethnicity."
+    },
+    {
+      "ordinal": 3,
+      "label": "credit-application-data",
+      "ecoa_citation": "12 CFR §1002.4 + §1002.12",
+      "description": "Credit application content (income, employment, assets, liabilities) — REQUIRED to be retained 25 months from application for ECOA recordkeeping",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P25M",
+      "rationale": "ECOA recordkeeping floor; tokenize so longitudinal fair-lending analytics survive."
+    },
+    {
+      "ordinal": 4,
+      "label": "adverse-action-notice-records",
+      "ecoa_citation": "12 CFR §1002.9",
+      "description": "Adverse-action notices + the underlying reason codes — REQUIRED to be retained 25 months from action",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P25M",
+      "rationale": "ECOA enforcement-driven; longer retention possible in state-AG enforcement contexts."
+    },
+    {
+      "ordinal": 5,
+      "label": "appraisal-and-valuation-record",
+      "ecoa_citation": "12 CFR §1002.14",
+      "description": "Appraisals + other written valuations of the property — REQUIRED to be provided to applicant promptly + retained 25 months",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P25M",
+      "rationale": "Same as credit application data; appraisal-bias enforcement is an active CFPB + DOJ priority."
+    },
+    {
+      "ordinal": 6,
+      "label": "co-applicant-information",
+      "ecoa_citation": "12 CFR §1002.5(d)",
+      "description": "Co-applicant identity, relationship, signature requirements",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P25M",
+      "rationale": "Co-applicant treatment is central to ECOA marital-status + sex discrimination enforcement."
+    }
+  ],
+  "fair_housing_categories": [
+    {
+      "ordinal": 1,
+      "label": "protected-class-self-identification",
+      "fha_citation": "42 USC §3604",
+      "description": "Self-identification across race, color, religion, sex (including sexual orientation + gender identity per Bostock), familial status, national origin, disability — collected ONLY when required by HMDA or by application content",
+      "default_redact_on_expiry": "hash",
+      "default_ttl": "P7Y",
+      "rationale": "Fair Housing-protected classifications are required for housing-discrimination enforcement; hash for cohort analytics, retain for federal + state record-retention cycle."
+    },
+    {
+      "ordinal": 2,
+      "label": "reasonable-accommodation-or-modification-request",
+      "fha_citation": "42 USC §3604(f)(3) + 24 CFR §100.204",
+      "description": "Reasonable accommodation or modification requests + responses for individuals with disabilities",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P5Y",
+      "rationale": "Accommodation-request records are central to HUD enforcement; tokenize so cohort analytics on accommodation-honoring rates work without re-identification."
+    }
+  ],
+  "mls_member_categories": [
+    {
+      "ordinal": 1,
+      "label": "mls-listing-content",
+      "mls_citation": "NAR Code of Ethics Article 13 + MLS Policy",
+      "description": "MLS listing content (subject property data + agent + commission terms + days-on-market + status history + photo media)",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P3Y",
+      "rationale": "MLS member-policy + NAR settlement requirements; tokenize for analytics."
+    },
+    {
+      "ordinal": 2,
+      "label": "buyer-agent-compensation",
+      "mls_citation": "NAR 2024 Settlement",
+      "description": "Buyer-agent compensation terms (per NAR 2024 settlement, displayed via Buyer Broker Agreement + Buyer Representation Agreement; off-MLS as of 2024-08-17)",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P5Y",
+      "rationale": "NAR settlement-compliance window; tokenize, retain for state real-estate commission audit."
+    },
+    {
+      "ordinal": 3,
+      "label": "showing-history",
+      "mls_citation": "MLS Policy + NAR Code of Ethics",
+      "description": "Showing history (who showed the property, when, with what level of access)",
+      "default_redact_on_expiry": "purge",
+      "default_ttl": "P1Y",
+      "rationale": "Operational + brief retention; purge after audit period."
+    }
+  ],
+  "glba_protected_categories": [
+    {
+      "ordinal": 1,
+      "label": "non-public-personal-information-nppi",
+      "glba_citation": "16 CFR Part 313 + 16 CFR Part 314",
+      "description": "Non-public personal information collected from consumers in connection with a financial product or service (account numbers, SSN, transaction data) per GLBA Privacy Rule + Safeguards Rule",
+      "default_redact_on_expiry": "tokenize",
+      "default_ttl": "P5Y",
+      "rationale": "GLBA + state financial-data laws; tokenize for analytics."
+    }
+  ],
+  "consent_basis_taxonomy": {
+    "convention": "Each data_vault_targets entry MUST declare which consent basis authorizes its retention. The buyer's Decision Card carries the consent_basis_declaration object once per Decision Card.",
+    "options": [
+      {"code": "respa-required-disclosure",             "description": "RESPA-required disclosure (Loan Estimate, Closing Disclosure, etc.) — consumer receives the disclosure; consent basis is statutory."},
+      {"code": "ecoa-written-application",               "description": "ECOA Reg B written application (12 CFR §1002.4) — applicant signs application; data use limited to credit decision + ECOA recordkeeping."},
+      {"code": "fair-housing-required-collection",       "description": "Fair Housing Act + HMDA-required collection of government-monitoring fields — consent basis is statutory."},
+      {"code": "mls-member-vendor-access",                "description": "Vendor accesses MLS data as a member-licensee per MLS policy + NAR Code of Ethics."},
+      {"code": "consumer-explicit-opt-in-granted",        "description": "Consumer-supplied explicit opt-in (e.g. CRM database, marketing pipeline)."},
+      {"code": "glba-financial-privacy-rule-required",   "description": "GLBA Privacy Rule (16 CFR Part 313) required disclosure + consumer right to opt out of certain information sharing."},
+      {"code": "judicial-order-or-subpoena",              "description": "Per 12 CFR §1002.12(b)(2) (ECOA) or RESPA §1024.12 — judicial order or subpoena."}
+    ]
+  },
+  "deletion_proof": {
+    "convention": "Each retention_envelope[] rule sets deletion_proof_uri and deletion_signer_key_uri so deletion receipts are ed25519-signed and append to a Suite audit-stream-py instance.",
+    "key_publication_convention": "Suggested JWK Set publication at /.well-known/keys/retention-signer.json on the broker's or lender's domain."
+  }
+}
